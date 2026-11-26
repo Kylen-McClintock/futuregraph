@@ -941,6 +941,145 @@ describe("LEV 99th-Percentile Aggregate & Dynamic Pace of Aging Engine (LEVL Tra
   });
 });
 
+describe("AI 2050 Expandable Complex Sub-Trees & 100 Equally Likely (~1%) Futures", () => {
+  it("Test: 100 distinct 2050 AGI futures map 1-to-1 with exact Metaculus #20683 primary & 21 leaf sub-branch percentages", async () => {
+    const {
+      ALL_100_AGI_FUTURES,
+      buildCausalForkStepsForFuture,
+      computeFutureSamplingWeights,
+      drawRandomAGIFuture,
+    } = await import("@/data/ai2050-hundred-futures");
+    const {
+      AI_2050_COMPLEX_SUB_SPECS,
+      ALL_PRIMARY_WORLD_IDS,
+      PRIMARY_WORLD_META,
+      buildExpandableAI2050Layout,
+    } = await import("@/data/ai2050-complex-seed");
+
+    // 1. Exactly 100 unique futures with unique IDs, indices 1..100, and unique titles
+    expect(ALL_100_AGI_FUTURES).toHaveLength(100);
+    const idSet = new Set(ALL_100_AGI_FUTURES.map((f) => f.id));
+    const titleSet = new Set(ALL_100_AGI_FUTURES.map((f) => f.title));
+    const idxSet = new Set(ALL_100_AGI_FUTURES.map((f) => f.index));
+    expect(idSet.size).toBe(100);
+    expect(titleSet.size).toBe(100);
+    expect(idxSet.size).toBe(100);
+
+    // 2. Primary world counts match exact Metaculus #20683 probabilities (45 / 24 / 17 / 11 / 3)
+    const countByWorld: Record<string, number> = {};
+    const countByLeaf: Record<string, number> = {};
+    for (const f of ALL_100_AGI_FUTURES) {
+      countByWorld[f.primaryWorldId] = (countByWorld[f.primaryWorldId] || 0) + 1;
+      countByLeaf[f.leafBranchId] = (countByLeaf[f.leafBranchId] || 0) + 1;
+      expect(f.snapshot2050.length).toBeGreaterThan(40);
+      expect(f.inflectionEvent.length).toBeGreaterThan(20);
+      expect(f.metrics.netHappiness).toBeGreaterThanOrEqual(0);
+      expect(f.metrics.netHappiness).toBeLessThanOrEqual(10);
+      expect(f.metrics.humanAgencyPct).toBeGreaterThanOrEqual(0);
+      expect(f.metrics.humanAgencyPct).toBeLessThanOrEqual(100);
+      expect(f.metrics.spaceTier).toBeGreaterThanOrEqual(0);
+      expect(f.metrics.spaceTier).toBeLessThanOrEqual(6);
+      expect(buildCausalForkStepsForFuture(f).length).toBeGreaterThanOrEqual(2);
+    }
+
+    expect(countByWorld.futurama).toBe(45);
+    expect(countByWorld.dystopia).toBe(24);
+    expect(countByWorld.singularia).toBe(17);
+    expect(countByWorld.paperclip).toBe(11);
+    expect(countByWorld.fizzle).toBe(3);
+
+    // 3. Every one of the 21 deep leaf sub-branches matches its exact futureCount
+    const leaves = AI_2050_COMPLEX_SUB_SPECS.filter((s) => s.subLayer === 2);
+    expect(leaves).toHaveLength(21);
+    let totalLeafFutures = 0;
+    for (const leaf of leaves) {
+      expect(leaf.futureCount).toBeGreaterThanOrEqual(1);
+      expect(countByLeaf[leaf.id]).toBe(leaf.futureCount);
+      totalLeafFutures += leaf.futureCount ?? 0;
+    }
+    expect(totalLeafFutures).toBe(100);
+
+    // 4. Expanded all-5-worlds tree conserves 100% probability mass across all 21 terminal leaves
+    const fullExpanded = buildExpandableAI2050Layout(new Set(ALL_PRIMARY_WORLD_IDS));
+    const overallMap = new Map<string, number>();
+    for (const s of fullExpanded.specs) {
+      if (!s.parentId) overallMap.set(s.id, 1.0);
+      else overallMap.set(s.id, (overallMap.get(s.parentId) ?? 1.0) * s.defaultConditionalProb);
+    }
+    const parentIds = new Set(fullExpanded.specs.map((s) => s.parentId).filter(Boolean));
+    const terminalSpecs = fullExpanded.specs.filter((s) => !parentIds.has(s.id));
+    expect(terminalSpecs).toHaveLength(21);
+    const terminalSum = terminalSpecs.reduce((acc, s) => acc + (overallMap.get(s.id) ?? 0), 0);
+    expect(terminalSum).toBeCloseTo(1.0, 2);
+
+    // 5. Uniform 1%-each baseline weights & dynamic custom re-weighting both sum to 1.0
+    const baseWeights = computeFutureSamplingWeights(null);
+    expect(baseWeights).toHaveLength(100);
+    expect(baseWeights[0]).toBeCloseTo(0.01, 5);
+    expect(baseWeights.reduce((a, b) => a + b, 0)).toBeCloseTo(1.0, 6);
+
+    const customMap = new Map<string, number>([
+      [PRIMARY_WORLD_META.futurama.simpleRiverNodeId, 0.25],
+      [PRIMARY_WORLD_META.dystopia.simpleRiverNodeId, 0.25],
+      [PRIMARY_WORLD_META.singularia.simpleRiverNodeId, 0.25],
+      [PRIMARY_WORLD_META.paperclip.simpleRiverNodeId, 0.20],
+      [PRIMARY_WORLD_META.fizzle.simpleRiverNodeId, 0.05],
+    ]);
+    const customWeights = computeFutureSamplingWeights(customMap);
+    expect(customWeights.reduce((a, b) => a + b, 0)).toBeCloseTo(1.0, 6);
+    const draw = drawRandomAGIFuture(customWeights, () => 0.99);
+    expect(draw.future.primaryWorldId).toBe("fizzle");
+  });
+
+  it("Test: Expandable Complex AI 2050 layout produces ZERO label-to-label or label-to-circle overlaps when 1 or all 5 worlds are expanded", async () => {
+    const {
+      ALL_PRIMARY_WORLD_IDS,
+      buildExpandableAI2050Layout,
+    } = await import("@/data/ai2050-complex-seed");
+    const { resolveRiverLabelPlacements, boxesIntersect } = await import(
+      "@/lib/river-layout"
+    );
+
+    const testCases = [
+      new Set<"futurama" | "dystopia" | "singularia" | "paperclip" | "fizzle">(["futurama"]),
+      new Set<"futurama" | "dystopia" | "singularia" | "paperclip" | "fizzle">(["dystopia", "paperclip"]),
+      new Set(ALL_PRIMARY_WORLD_IDS),
+    ];
+
+    for (const expandedSet of testCases) {
+      const layout = buildExpandableAI2050Layout(expandedSet);
+      const parentSet = new Set(layout.specs.map((s) => s.parentId).filter(Boolean));
+      const overallMap = new Map<string, number>();
+      for (const s of layout.specs) {
+        if (!s.parentId) overallMap.set(s.id, 1.0);
+        else overallMap.set(s.id, (overallMap.get(s.parentId) ?? 1.0) * s.defaultConditionalProb);
+      }
+
+      const nodes = layout.specs.map((s) => ({
+        ...s,
+        conditionalProb: s.defaultConditionalProb,
+        overallProb: overallMap.get(s.id) ?? 0.01,
+        isTerminalOutcome: !parentSet.has(s.id),
+      }));
+
+      const placements = resolveRiverLabelPlacements(nodes, undefined, {
+        viewBoxWidth: layout.viewBox.w,
+        viewBoxHeight: layout.viewBox.h,
+        headerSafeTopY: 62,
+        footerSafeBottomY: layout.viewBox.h - 44,
+      });
+
+      const placedArr = Array.from(placements.values());
+      for (let i = 0; i < placedArr.length; i++) {
+        for (let j = i + 1; j < placedArr.length; j++) {
+          expect(boxesIntersect(placedArr[i].bbox, placedArr[j].bbox, 1)).toBe(false);
+        }
+      }
+    }
+  });
+});
+
+
 
 
 

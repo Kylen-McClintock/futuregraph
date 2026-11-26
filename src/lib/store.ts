@@ -36,6 +36,10 @@ import {
   AI_2050_NODES,
   AI_2050_PROFILES,
 } from "@/data/ai2050-seed";
+import {
+  AI_2050_COMPLEX_LENS_PRIORS,
+  AI_2050_COMPLEX_NODES,
+} from "@/data/ai2050-complex-seed";
 import { createServerAuditReceipt } from "@/lib/audit-receipt";
 import { propagateGraphProbabilities, validateProbability } from "@/lib/probability-engine";
 import { getSupabaseAdmin } from "@/lib/supabase";
@@ -110,6 +114,9 @@ export function getStore(): ScenarioDataset {
     ) ||
     !global.__FUTUREGRAPH_STORE__.arguments.some(
       (a) => a.id === "arg-agent-kurzweil-2027-sc"
+    ) ||
+    !global.__FUTUREGRAPH_STORE__.nodes.some(
+      (n) => n.id === "node-2050-x-fut-dividend"
     );
 
   if (needsInit) {
@@ -117,7 +124,8 @@ export function getStore(): ScenarioDataset {
     Object.assign(
       LENS_PRIORS_BY_NODE,
       AI_2040_LENS_PRIORS_BY_NODE,
-      AI_2050_LENS_PRIORS_BY_NODE
+      AI_2050_LENS_PRIORS_BY_NODE,
+      AI_2050_COMPLEX_LENS_PRIORS
     );
     for (const cp of CHECKPOINT_NODES) {
       if (!LENS_PRIORS_BY_NODE[cp.id]) {
@@ -140,7 +148,12 @@ export function getStore(): ScenarioDataset {
     }
     global.__FUTUREGRAPH_STORE__ = {
       ...base,
-      nodes: [...base.nodes, ...AI_2040_NODES, ...AI_2050_NODES],
+      nodes: [
+        ...base.nodes,
+        ...AI_2040_NODES,
+        ...AI_2050_NODES,
+        ...AI_2050_COMPLEX_NODES,
+      ],
       edges: [...base.edges, ...AI_2040_EDGES, ...AI_2050_EDGES],
       nodeSources: [
         ...base.nodeSources,

@@ -11,6 +11,7 @@ export interface RiverLayoutInputNode {
   conditionalProb: number;
   isTerminalOutcome: boolean;
   labelPosition?: "top" | "bottom" | "right" | "left";
+  isComplexForkHub?: boolean;
 }
 
 export interface BoundingBox {
@@ -143,10 +144,12 @@ export function resolveRiverLabelPlacements(
   >();
 
   for (const node of nodes) {
-    const isForkHub = FORK_HUB_IDS.has(node.id);
+    const isForkHub = FORK_HUB_IDS.has(node.id) || Boolean(node.isComplexForkHub);
     const isSideBranch = node.track === "offramp";
     const radius = isForkHub
-      ? 14
+      ? node.isComplexForkHub && !FORK_HUB_IDS.has(node.id)
+        ? 11
+        : 14
       : isSideBranch
       ? Math.max(4.5, Math.min(10, Math.round(4 + node.overallProb * 14)))
       : Math.max(6.5, Math.min(15, Math.round(5.5 + node.overallProb * 10)));

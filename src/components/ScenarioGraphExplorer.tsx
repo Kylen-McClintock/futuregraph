@@ -10,9 +10,11 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Dices,
   Eye,
   Focus,
   GitBranch,
+  Layers,
   LayoutGrid,
   Maximize2,
   Minimize2,
@@ -57,6 +59,13 @@ import { UnifiedForecasterBar } from "@/components/UnifiedForecasterBar";
 import { useGraphForecaster } from "@/hooks/useGraphForecaster";
 import { useMobileGraphViewport } from "@/hooks/useMobileGraphViewport";
 import { RegisteredGraphId } from "@/types/forecaster";
+import {
+  ALL_PRIMARY_WORLD_IDS,
+  PRIMARY_WORLD_META,
+  PrimaryWorldId,
+  buildExpandableAI2050Layout,
+} from "@/data/ai2050-complex-seed";
+import { TimelineFuturePuller } from "@/components/TimelineFuturePuller";
 
 /**
  * Definition of a node in the continuous Branching Probability River.
@@ -74,10 +83,15 @@ interface RiverBranchNodeSpec {
   track: "spine" | "offramp" | "race" | "slowdown" | "hybrid";
   /** Default conditional probability P(this branch | at parent node) in [0, 1] */
   defaultConditionalProb: number;
-  /** SVG canvas coordinates (viewBox 0 0 1860 720) */
+  /** SVG canvas coordinates (viewBox 0 0 1860 720 or dynamic expanded viewBox) */
   x: number;
   y: number;
   labelPosition?: "top" | "bottom" | "right" | "left";
+  /** Present on the 5 Primary World nodes in AI 2050 for interactive sub-tree expansion */
+  expandableWorldId?: PrimaryWorldId;
+  primaryWorldId?: PrimaryWorldId;
+  futureCount?: number;
+  isComplexForkHub?: boolean;
 }
 
 const FULL_VIEWBOX = { x: 0, y: 0, w: 1860, h: 720 };
@@ -494,6 +508,40 @@ export function ScenarioGraphExplorer({
   const [isPresentingTree, setIsPresentingTree] = useState(false);
   const [mobileStageIndex, setMobileStageIndex] = useState<number | null>(null);
 
+  // Interactive Expandable Sub-Trees state for AI 2050 + 100 Futures Timeline Puller modal
+  const [expandedAI2050Worlds, setExpandedAI2050Worlds] = useState<
+    Set<PrimaryWorldId>
+  >(() => new Set());
+  const [futurePullerOpen, setFuturePullerOpen] = useState(false);
+  const [futurePullerInitialTab, setFuturePullerInitialTab] = useState<
+    "puller" | "archive"
+  >("puller");
+  const [futurePullerWorldFilter, setFuturePullerWorldFilter] = useState<
+    PrimaryWorldId | "all"
+  >("all");
+  const [futurePullerLeafFilter, setFuturePullerLeafFilter] = useState<
+    string | "all"
+  >("all");
+
+  const toggleExpandAI2050World = useCallback((worldId: PrimaryWorldId) => {
+    setAi2050DepthMode("simple");
+    setExpandedAI2050Worlds((prev) => {
+      const next = new Set(prev);
+      if (next.has(worldId)) next.delete(worldId);
+      else next.add(worldId);
+      return next;
+    });
+  }, []);
+
+  const expandAllAI2050Worlds = useCallback(() => {
+    setAi2050DepthMode("simple");
+    setExpandedAI2050Worlds(new Set(ALL_PRIMARY_WORLD_IDS));
+  }, []);
+
+  const collapseAllAI2050Worlds = useCallback(() => {
+    setExpandedAI2050Worlds(new Set());
+  }, []);
+
   // Auto-collapse "Projected End Results (100%)" on small phones (< 640px) so the tree opens unobstructed
   useEffect(() => {
     if (window.innerWidth < 640) {
@@ -501,11 +549,23 @@ export function ScenarioGraphExplorer({
     }
   }, []);
 
+  const dynamicAI2050Layout = useMemo(
+    () => buildExpandableAI2050Layout(expandedAI2050Worlds),
+    [expandedAI2050Worlds]
+  );
+
+  const activeFullViewBox = useMemo<ViewBoxCamera>(() => {
+    if (activeScenarioSlug === "ai-2050" && ai2050DepthMode === "simple") {
+      return dynamicAI2050Layout.viewBox;
+    }
+    return FULL_VIEWBOX;
+  }, [activeScenarioSlug, ai2050DepthMode, dynamicAI2050Layout]);
+
   const activeTimelineCols = useMemo(() => {
     if (activeScenarioSlug === "ai-2050") {
       return ai2050DepthMode === "comprehensive"
         ? AI_2050_COMPREHENSIVE_TIMELINE_COLS
-        : AI_2050_SIMPLE_TIMELINE_COLS;
+        : dynamicAI2050Layout.timelineCols;
     }
     if (activeScenarioSlug === "ai-2040") {
       return AI_2040_TIMELINE_COLS;
@@ -522,18 +582,18 @@ export function ScenarioGraphExplorer({
       { x: 1625, year: "2029" },
       { x: 1765, year: "2030" },
     ];
-  }, [activeScenarioSlug, ai2050DepthMode]);
+  }, [activeScenarioSlug, ai2050DepthMode, dynamicAI2050Layout]);
 
-  const activeRiverSpecs = useMemo(() => {
+  const activeRiverSpecs = useMemo<RiverBranchNodeSpec[]>(() => {
     if (activeScenarioSlug === "ai-2050") {
       return ai2050DepthMode === "comprehensive"
         ? AI_2050_COMPREHENSIVE_RIVER_SPECS
-        : AI_2050_SIMPLE_RIVER_SPECS;
+        : dynamicAI2050Layout.specs;
     }
     return activeScenarioSlug === "ai-2040"
       ? AI_2040_RIVER_SPECS
       : RIVER_TREE_SPECS;
-  }, [activeScenarioSlug, ai2050DepthMode]);
+  }, [activeScenarioSlug, ai2050DepthMode, dynamicAI2050Layout]);
 
   const debateSummaryByCanonicalId = useMemo(() => {
     const map = new Map<
@@ -885,12 +945,17 @@ export function ScenarioGraphExplorer({
       });
     }
     return resolveRiverLabelPlacements(computedRiverNodes, summaryMap, {
-      viewBoxWidth: FULL_VIEWBOX.w,
-      viewBoxHeight: FULL_VIEWBOX.h,
+      viewBoxWidth: activeFullViewBox.w,
+      viewBoxHeight: activeFullViewBox.h,
       headerSafeTopY: 62,
-      footerSafeBottomY: 676,
+      footerSafeBottomY: activeFullViewBox.h - 44,
     });
-  }, [computedRiverNodes, debateSummaryByCanonicalId]);
+  }, [computedRiverNodes, debateSummaryByCanonicalId, activeFullViewBox]);
+
+  const liveTreeProbByNodeId = useMemo(
+    () => new Map(computedRiverNodes.map((n) => [n.id, n.overallProb])),
+    [computedRiverNodes]
+  );
 
   const riverNodeMap = useMemo(
     () => new Map(computedRiverNodes.map((n) => [n.id, n])),
@@ -974,8 +1039,8 @@ export function ScenarioGraphExplorer({
     const cy = (minY + maxY) / 2;
 
     const cameraBox: ViewBoxCamera = {
-      x: clamp(cx - rawW / 2, -60, FULL_VIEWBOX.w - rawW + 60),
-      y: clamp(cy - rawH / 2, -40, FULL_VIEWBOX.h - rawH + 40),
+      x: clamp(cx - rawW / 2, -60, activeFullViewBox.w - rawW + 60),
+      y: clamp(cy - rawH / 2, -40, activeFullViewBox.h - rawH + 40),
       w: rawW,
       h: rawH,
     };
@@ -987,16 +1052,21 @@ export function ScenarioGraphExplorer({
       focusIds: new Set(focusList.map((n) => n.id)),
       cameraBox,
     };
-  }, [selectedRiverNodeForDrawer, riverNodeMap, computedRiverNodes]);
+  }, [
+    selectedRiverNodeForDrawer,
+    riverNodeMap,
+    computedRiverNodes,
+    activeFullViewBox,
+  ]);
 
   // Auto-zoom into the selected node's branch portion (showing previous node, selected node, and next node)
   useEffect(() => {
     if (selectedNeighborhood) {
       animateCameraTo(selectedNeighborhood.cameraBox);
     } else {
-      animateCameraTo(FULL_VIEWBOX);
+      animateCameraTo(activeFullViewBox);
     }
-  }, [selectedNeighborhood, animateCameraTo]);
+  }, [selectedNeighborhood, activeFullViewBox, animateCameraTo]);
 
   // Zoom around a normalized point (relX, relY in [0, 1]) without scaling page text
   const zoomAtPoint = useCallback(
@@ -1006,22 +1076,22 @@ export function ScenarioGraphExplorer({
         animFrameRef.current = null;
       }
       setCamera((prev) => {
-        const nextW = clamp(prev.w * scaleFactor, 260, 1950);
-        const nextH = clamp(prev.h * scaleFactor, 140, 920);
+        const nextW = clamp(prev.w * scaleFactor, 260, activeFullViewBox.w + 260);
+        const nextH = clamp(prev.h * scaleFactor, 140, activeFullViewBox.h + 260);
         const nextX = clamp(
           prev.x + (prev.w - nextW) * relX,
           -300,
-          FULL_VIEWBOX.w - nextW * 0.25
+          activeFullViewBox.w - nextW * 0.25
         );
         const nextY = clamp(
           prev.y + (prev.h - nextH) * relY,
           -200,
-          FULL_VIEWBOX.h - nextH * 0.25
+          activeFullViewBox.h - nextH * 0.25
         );
         return { x: nextX, y: nextY, w: nextW, h: nextH };
       });
     },
-    []
+    [activeFullViewBox]
   );
 
   const [isRiverFullScreen, setIsRiverFullScreen] = useState(false);
@@ -1042,13 +1112,13 @@ export function ScenarioGraphExplorer({
       const stageW = 740;
       const stageH = 600;
       animateCameraTo({
-        x: clamp(col.x - 230, -50, FULL_VIEWBOX.w - stageW + 50),
+        x: clamp(col.x - 230, -50, activeFullViewBox.w - stageW + 50),
         y: 65,
         w: stageW,
         h: stageH,
       });
     },
-    [activeTimelineCols, mobileStageIndex, animateCameraTo]
+    [activeTimelineCols, mobileStageIndex, animateCameraTo, activeFullViewBox]
   );
 
   // Pan camera by graph-local pixel deltas (dxPx, dyPx)
@@ -1078,17 +1148,17 @@ export function ScenarioGraphExplorer({
         const nextX = clamp(
           prev.x - dxPx * unitsPerPx,
           -320,
-          FULL_VIEWBOX.w - prev.w * 0.2
+          activeFullViewBox.w - prev.w * 0.2
         );
         const nextY = clamp(
           prev.y - dyPx * unitsPerPx,
           -220,
-          FULL_VIEWBOX.h - prev.h * 0.2
+          activeFullViewBox.h - prev.h * 0.2
         );
         return { ...prev, x: nextX, y: nextY };
       });
     },
-    [mobileViewport.isRotatedCssLandscape]
+    [mobileViewport.isRotatedCssLandscape, activeFullViewBox]
   );
 
   // Allow Escape to exit Full Screen River mode cleanly (unless a modal dialog is open)
@@ -1559,7 +1629,8 @@ export function ScenarioGraphExplorer({
         key.includes("disempowerment") ||
         key.includes("bioweapon") ||
         key.includes("loss of control") ||
-        key.includes("conquer")
+        key.includes("conquer") ||
+        node.primaryWorldId === "paperclip"
       ) {
         return isLightMode
           ? {
@@ -1587,6 +1658,7 @@ export function ScenarioGraphExplorer({
         key.includes("adversarial") ||
         key.includes("misaligned") ||
         key.includes("theft") ||
+        node.primaryWorldId === "dystopia" ||
         node.track === "race"
       ) {
         return isLightMode
@@ -1611,7 +1683,8 @@ export function ScenarioGraphExplorer({
         key.includes("singularia") ||
         key.includes("asi gods") ||
         key.includes("em upload") ||
-        key.includes("q3b-good")
+        key.includes("q3b-good") ||
+        node.primaryWorldId === "singularia"
       ) {
         return isLightMode
           ? {
@@ -1636,6 +1709,7 @@ export function ScenarioGraphExplorer({
         key.includes("citizen dividend") ||
         key.includes("tool ai") ||
         key.includes("q3a-good") ||
+        node.primaryWorldId === "futurama" ||
         node.track === "slowdown"
       ) {
         return isLightMode
@@ -1682,7 +1756,7 @@ export function ScenarioGraphExplorer({
     [isLightMode, trackColors]
   );
 
-  const zoomPercentage = Math.round((FULL_VIEWBOX.w / camera.w) * 100);
+  const zoomPercentage = Math.round((activeFullViewBox.w / camera.w) * 100);
 
   return (
     <div
@@ -2311,8 +2385,132 @@ export function ScenarioGraphExplorer({
           />
         </div>
       </div>
+
+      {/* AI 2050 Interactive Expandable Complex Sub-Trees & 100-Futures Timeline Puller Bar */}
+      {activeScenarioSlug === "ai-2050" && (
+        <div className="shrink-0 border-b border-slate-800/80 bg-gradient-to-r from-slate-950 via-indigo-950/35 to-slate-950 px-3 sm:px-4 py-1.5">
+          <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-2">
+            {/* Left: Expandable Sub-Trees Controls */}
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  if (expandedAI2050Worlds.size === ALL_PRIMARY_WORLD_IDS.length) {
+                    collapseAllAI2050Worlds();
+                  } else {
+                    expandAllAI2050Worlds();
+                  }
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-extrabold transition-all ${
+                  expandedAI2050Worlds.size > 0 && ai2050DepthMode === "simple"
+                    ? "border-violet-400/80 bg-violet-500/20 text-violet-200 hover:bg-violet-500/30"
+                    : "border-slate-700 bg-slate-900 text-slate-200 hover:border-violet-400/60 hover:text-white"
+                }`}
+              >
+                <GitBranch className="h-3.5 w-3.5 text-violet-400" />
+                <span>
+                  {expandedAI2050Worlds.size === ALL_PRIMARY_WORLD_IDS.length
+                    ? "Collapse Complex Sub-Trees (5 Worlds)"
+                    : "Expand All Complex Sub-Trees (21 Leaves)"}
+                </span>
+              </button>
+
+              <span className="hidden xl:inline text-[11px] font-mono text-slate-500 px-1">
+                or expand per world:
+              </span>
+
+              {ALL_PRIMARY_WORLD_IDS.map((wId) => {
+                const meta = PRIMARY_WORLD_META[wId];
+                const isOpen =
+                  ai2050DepthMode === "simple" && expandedAI2050Worlds.has(wId);
+                return (
+                  <button
+                    key={wId}
+                    type="button"
+                    onClick={() => toggleExpandAI2050World(wId)}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-mono font-bold transition-all ${
+                      isOpen
+                        ? "text-slate-950 shadow-sm"
+                        : "bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white"
+                    }`}
+                    style={
+                      isOpen
+                        ? {
+                            backgroundColor: meta.colorHex,
+                            borderColor: meta.colorHex,
+                          }
+                        : { borderColor: `${meta.colorHex}55` }
+                    }
+                    title={
+                      isOpen
+                        ? `Collapse ${meta.name} deep sub-branches`
+                        : `Expand ${meta.name} (${meta.baselineCount}%) into detailed branching splits`
+                    }
+                  >
+                    <span>{isOpen ? "−" : "+"}</span>
+                    <span>{meta.shortLabel}</span>
+                    <span className="opacity-75">({meta.baselineCount}%)</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right: Visceral Random 2050 Timeline Puller & 100-Worlds Archive CTAs */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setFuturePullerInitialTab("puller");
+                  setFuturePullerWorldFilter("all");
+                  setFuturePullerLeafFilter("all");
+                  setFuturePullerOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 px-3 py-1 text-xs font-extrabold text-slate-950 shadow-md shadow-amber-500/20 hover:brightness-110 transition-all"
+              >
+                <Dices className="h-3.5 w-3.5" />
+                <span>Pull Random 2050 Future (1 of 100)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setFuturePullerInitialTab("archive");
+                  setFuturePullerWorldFilter("all");
+                  setFuturePullerLeafFilter("all");
+                  setFuturePullerOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/45 bg-sky-500/15 px-2.5 py-1 text-xs font-bold text-sky-200 hover:bg-sky-500/25 transition-colors"
+              >
+                <Layers className="h-3.5 w-3.5 text-sky-400" />
+                <span>All 100 Worlds</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
             </>
           )}
+
+      {/* 100 Equally Likely 2050 AGI Futures Random Timeline Puller & Archive Dialog */}
+      <TimelineFuturePuller
+        open={futurePullerOpen}
+        onClose={() => setFuturePullerOpen(false)}
+        liveTreeProbByNodeId={liveTreeProbByNodeId}
+        hasCustomTreeSplits={Object.keys(conditionalOverrides).length > 0}
+        initialTab={futurePullerInitialTab}
+        initialWorldFilter={futurePullerWorldFilter}
+        initialLeafFilter={futurePullerLeafFilter}
+        onLocateBranchOnGraph={(primaryWorldId, _leafRiverId, leafCanonicalId) => {
+          setActiveScenarioSlug("ai-2050");
+          setAi2050DepthMode("simple");
+          setExpandedAI2050Worlds((prev) => {
+            const next = new Set(prev);
+            next.add(primaryWorldId);
+            return next;
+          });
+          setSelectedNodeId(leafCanonicalId);
+        }}
+      />
 
       {isPresentingTree && (
         <BranchingTreePresenter
@@ -2442,6 +2640,31 @@ export function ScenarioGraphExplorer({
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
+                    {activeScenarioSlug === "ai-2050" &&
+                      selectedNeighborhood.target.futureCount && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setFuturePullerInitialTab("archive");
+                            setFuturePullerWorldFilter(
+                              selectedNeighborhood.target.primaryWorldId ?? "all"
+                            );
+                            setFuturePullerLeafFilter(
+                              selectedNeighborhood.target.expandableWorldId
+                                ? "all"
+                                : selectedNeighborhood.target.id
+                            );
+                            setFuturePullerOpen(true);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-amber-400/60 bg-amber-500/20 px-2 py-1 text-[11px] font-bold text-amber-200 hover:bg-amber-500/30"
+                        >
+                          <Dices className="h-3 w-3 text-amber-400" />
+                          <span>
+                            View {selectedNeighborhood.target.futureCount} (~1%) Futures
+                          </span>
+                        </button>
+                      )}
                     <button
                       type="button"
                       onClick={(e) => {
@@ -2457,7 +2680,7 @@ export function ScenarioGraphExplorer({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        animateCameraTo(FULL_VIEWBOX);
+                        animateCameraTo(activeFullViewBox);
                       }}
                       className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-200 hover:border-amber-500/50 hover:text-amber-300"
                     >
@@ -2670,7 +2893,7 @@ export function ScenarioGraphExplorer({
                       x1={col.x}
                       y1={42}
                       x2={col.x}
-                      y2={680}
+                      y2={activeFullViewBox.h - 40}
                       stroke={isLightMode ? "#cbd5e1" : "#1e293b"}
                       strokeWidth={1}
                       strokeDasharray="4 6"
@@ -2691,7 +2914,7 @@ export function ScenarioGraphExplorer({
 
                 {/* Major Outcome Region Labels on the Right */}
                 <text
-                  x={1380}
+                  x={Math.round(activeFullViewBox.w * 0.72)}
                   y={48}
                   textAnchor="middle"
                   fill={
@@ -2714,8 +2937,8 @@ export function ScenarioGraphExplorer({
                     : "RACE PATH (UNCHECKED SCALING → AI TAKEOVER)"}
                 </text>
                 <text
-                  x={1380}
-                  y={695}
+                  x={Math.round(activeFullViewBox.w * 0.72)}
+                  y={activeFullViewBox.h - 22}
                   textAnchor="middle"
                   fill={
                     activeScenarioSlug === "ai-2050"
@@ -3103,6 +3326,75 @@ export function ScenarioGraphExplorer({
                             </tspan>
                           )}
                         </text>
+
+                        {/* Inline Interactive +Expand / -Collapse Sub-Tree Badge directly on the 5 Primary AI 2050 Worlds */}
+                        {activeScenarioSlug === "ai-2050" &&
+                          ai2050DepthMode === "simple" &&
+                          node.expandableWorldId && (
+                            <g
+                              role="button"
+                              tabIndex={0}
+                              aria-label={
+                                expandedAI2050Worlds.has(node.expandableWorldId)
+                                  ? `Collapse ${node.shortName} sub-tree`
+                                  : `Expand ${node.shortName} sub-tree`
+                              }
+                              transform={`translate(${
+                                textAnchor === "start" ? anchorX + 36 : 0
+                              }, ${
+                                layout.placement === "top"
+                                  ? radius + 16
+                                  : metaY + 14
+                              })`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleExpandAI2050World(
+                                  node.expandableWorldId!
+                                );
+                              }}
+                              className="cursor-pointer"
+                            >
+                              <rect
+                                x={-38}
+                                y={-8.5}
+                                width={76}
+                                height={17}
+                                rx={8.5}
+                                fill={
+                                  expandedAI2050Worlds.has(
+                                    node.expandableWorldId
+                                  )
+                                    ? palette.stroke
+                                    : isLightMode
+                                    ? "#ffffff"
+                                    : "#0f172a"
+                                }
+                                stroke={palette.stroke}
+                                strokeWidth={1.3}
+                              />
+                              <text
+                                x={0}
+                                y={3}
+                                textAnchor="middle"
+                                fill={
+                                  expandedAI2050Worlds.has(
+                                    node.expandableWorldId
+                                  )
+                                    ? "#090d16"
+                                    : palette.text
+                                }
+                                fontSize={8.5}
+                                fontWeight={800}
+                                fontFamily="monospace"
+                              >
+                                {expandedAI2050Worlds.has(
+                                  node.expandableWorldId
+                                )
+                                  ? "− Collapse"
+                                  : "+ Sub-Tree"}
+                              </text>
+                            </g>
+                          )}
                       </g>
                     </g>
                   );
@@ -3145,7 +3437,7 @@ export function ScenarioGraphExplorer({
                   onClick={(e) => {
                     e.stopPropagation();
                     setMobileStageIndex(null);
-                    animateCameraTo(FULL_VIEWBOX);
+                    animateCameraTo(activeFullViewBox);
                   }}
                   className="px-2 py-1 text-[11px] font-mono text-slate-400 hover:text-white"
                 >
