@@ -854,6 +854,119 @@ export interface LevWeeklyPulse {
  */
 export const LEV_WEEKLY_PULSES: LevWeeklyPulse[] = [
   {
+    id: "pulse-2026-outpace-03",
+    weekOf: "2026-11-26",
+    issueLabel: "Outpace Aging • Edition #3 (Nov 26, 2026)",
+    newsletterTitle:
+      "Centenarian Microbiome Enzymes Restore Aged Metabolism, Senolytics Block Liver Tumors, and HypoAD Maps 614,403 Aging Brain Cells",
+    newsletterUrl: "https://www.levlhealth.com/newsletter/edition-3",
+    authorOrSource: "Outpace Aging • LEVL Weekly Longevity Roundup",
+    predictionMarketsSummary:
+      "Metaculus #6592 held near mid-2053 while Manifold LEV markets traded at 33.8% by 2036 and 47.8% for a living human; five peer-reviewed breakthroughs pulled our Optimal Protocol (99th-percentile) LEV estimate 20 days closer to March 2036 (and 13 days closer to August 2041 for Active Health 80th-percentile adopters).",
+    expertConsensusSummary:
+      "Geroscience teams converged on multi-system coordination this week, showing that microbiome bile-acid remodeling, senolytic liver surveillance, CD8 T-cell chromatin maintenance, and hypothalamic circadian resilience govern organ-level aging.",
+    breakthroughsSummary:
+      "Five peer-reviewed studies advanced metabolic, immune, and brain longevity: UC San Diego analyzed 125 centenarians and engineered bile salt hydrolase bacteria to improve insulin sensitivity and body composition in 82-week-old mice (Cell Metabolism); Nature Aging showed dasatinib plus quercetin clears senescent hepatocytes and Spp1+ macrophages to cut liver tumors; Science Immunology mapped 3-level CD8 T-cell chromatin drift and Fcgr2b+ CD8 Treg emergence; Nature built the 458-human MRI and 614,403-nucleus HypoAD atlas; and Nature Medicine tracked 219,000 people across 30 years to tie higher cognitive reserve to a 13% per-decade dementia drop.",
+    breakthroughs: [
+      {
+        id: "bt-outpace-03-1",
+        title: "Centenarian-Linked Microbial Bile Salt Hydrolase Improves Aged Mouse Insulin Sensitivity & Body Composition",
+        category: "ai_biotech",
+        summary:
+          "Reanalysis of 125 centenarians and 155 controls linked bile salt hydrolase (BSH) activity to exceptional longevity; engineered native BSH bacteria improved insulin sensitivity at 20 weeks and fat-to-lean composition and mitochondrial function at 32 weeks in 82-week-old mice.",
+        sourceUrl: "https://doi.org/10.1016/j.cmet.2026.10.016",
+        sourceLabel: "Cell Metabolism (Nov 16, 2026)",
+        delta99thLevYears: -0.012,
+        deltaPoA99th: -0.0006,
+        deltaPoA80th: -0.0004,
+      },
+      {
+        id: "bt-outpace-03-2",
+        title: "Intermittent Dasatinib Plus Quercetin Clears Senescent Liver Cells and Spp1+ Macrophages to Prevent Tumors",
+        category: "clinical_trial",
+        summary:
+          "Aged livers fail to clear oncogene-induced senescent hepatocytes and accumulate Spp1+ macrophages; intermittent dasatinib and quercetin senolytic dosing restored surveillance and lowered liver tumor incidence in aged mice.",
+        sourceUrl: "https://doi.org/10.1038/s43587-026-01275-z",
+        sourceLabel: "Nature Aging (Nov 26, 2026)",
+        delta99thLevYears: -0.016,
+        deltaPoA99th: -0.0007,
+        deltaPoA80th: -0.0005,
+      },
+      {
+        id: "bt-outpace-03-3",
+        title: "Chromatin Atlas Maps Three-Layer CD8 T-Cell Aging and Identifies Fcgr2b+ CD8 Treg Emergence",
+        category: "ai_biotech",
+        summary:
+          "Chromatin accessibility profiling in young and aged mice revealed loss of stemness and restraint loci alongside terminal inhibitory opening and an emerging suppressive CD32b+ CD8 Treg population.",
+        sourceUrl: "https://doi.org/10.1126/sciimmunol.aej5412",
+        sourceLabel: "Science Immunology (Nov 20, 2026)",
+        delta99thLevYears: -0.01,
+        deltaPoA99th: -0.0005,
+        deltaPoA80th: -0.0003,
+      },
+      {
+        id: "bt-outpace-03-4",
+        title: "HypoAD Atlas (458 Human MRIs, 614,403 Nuclei) Maps Circadian Neuron Loss in Aging and Alzheimer's",
+        category: "biomarker_clock",
+        summary:
+          "High-resolution MRI and single-nucleus RNA sequencing across 458 living humans and 614,403 nuclei pinpointed pro-inflammatory microglia and GPCR disruption in sleep and circadian hypothalamic neurons.",
+        sourceUrl: "https://doi.org/10.1038/s41586-026-11305-w",
+        sourceLabel: "Nature (Nov 18, 2026)",
+        delta99thLevYears: -0.009,
+        deltaPoA99th: -0.0005,
+        deltaPoA80th: -0.0004,
+      },
+      {
+        id: "bt-outpace-03-5",
+        title: "30-Year Study of 219,000 Adults Links Generational Memory Gains and Slower Hippocampal Atrophy to -13%/Decade Dementia",
+        category: "biomarker_clock",
+        summary:
+          "Across 783,000 episodic memory assessments in five Western cohorts, later-born adults entered old age with higher baseline memory and slower decline, accounting for a 13% per-decade drop in dementia incidence.",
+        sourceUrl: "https://doi.org/10.1038/s41591-026-04759-y",
+        sourceLabel: "Nature Medicine (Nov 17, 2026)",
+        delta99thLevYears: -0.008,
+        deltaPoA99th: -0.0004,
+        deltaPoA80th: -0.0003,
+      },
+    ],
+    kpiUpdates: [
+      {
+        id: "kpi-lev-readiness",
+        annualVelocityPct: 30.0,
+        displayValue: "27.4 / 100",
+        trendMagnitude: "+3.4 pts (Nov 26, 2026 Pulse)",
+        lastUpdated: "2026-11-26",
+      },
+      {
+        id: "kpi-senolytics-clinical",
+        annualVelocityPct: 30.0,
+        displayValue: "Phase 2 + Hepatocyte D+Q",
+        trendMagnitude: "D+Q restores senescent liver surveillance (Nature Aging)",
+        lastUpdated: "2026-11-26",
+      },
+      {
+        id: "kpi-neuro-glial-rejuvenation",
+        annualVelocityPct: 28.0,
+        displayValue: "HypoAD 614k Nuclei + CSF",
+        trendMagnitude: "458-MRI HypoAD maps circadian & microglial aging",
+        lastUpdated: "2026-11-26",
+      },
+      {
+        id: "kpi-longevity-clinical-trials",
+        annualVelocityPct: 20.5,
+        displayValue: "198 Active Trials",
+        trendMagnitude: "+20.5% YoY + microbiome BSH metabolic rescue",
+        lastUpdated: "2026-11-26",
+      },
+    ],
+    netWeeklyDelta: {
+      days99thLevShift: -20,
+      days80thLevShift: -13,
+      poa99thShift: -0.0027,
+      poa80thShift: -0.0019,
+    },
+  },
+  {
     id: "pulse-2026-outpace-02",
     weekOf: "2026-11-19",
     issueLabel: "Outpace Aging • Edition #2 (Nov 19, 2026)",
