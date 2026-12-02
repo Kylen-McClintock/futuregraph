@@ -26,18 +26,20 @@ export async function GET(request: NextRequest) {
   const currentAge = Number.isFinite(ageParam)
     ? Math.max(18, Math.min(90, ageParam))
     : 35;
+  const pulseId = searchParams.get("pulseId")?.trim() || undefined;
 
   const pulses = getLevWeeklyPulses();
   const computation = computeLevDashboard({
-    referenceDate: new Date(),
+    referenceDate: pulseId ? undefined : new Date(),
     updateMode,
     currentChronologicalAge: currentAge,
+    asOfPulseId: pulseId,
   });
 
   return NextResponse.json(
     {
       status: "ok",
-      latestPulse: pulses[0],
+      latestPulse: computation.latestWeeklyPulse || pulses[0],
       pulses,
       computation,
       kpiVelocityEngine: computation.kpiVelocityEngine,

@@ -862,7 +862,7 @@ export const LEV_WEEKLY_PULSES: LevWeeklyPulse[] = [
     newsletterUrl: "https://www.levlhealth.com/newsletter/edition-3",
     authorOrSource: "Outpace Aging • LEVL Weekly Longevity Roundup",
     predictionMarketsSummary:
-      "Metaculus #6592 held near mid-2053 while Manifold LEV markets traded at 33.8% by 2036 and 47.8% for a living human; five peer-reviewed breakthroughs pulled our Optimal Protocol (99th-percentile) LEV estimate 20 days closer to March 2036 (and 13 days closer to August 2041 for Active Health 80th-percentile adopters).",
+      "Metaculus #6592 held near mid-2053 while Manifold LEV markets traded at 33.8% by 2036 and 47.8% for a living human; five peer-reviewed breakthroughs pulled our Optimal Protocol (99th-percentile) LEV estimate 20 days closer to April 2036 (and 13 days closer to November 2041 for Active Health 80th-percentile adopters).",
     expertConsensusSummary:
       "Geroscience teams converged on multi-system coordination this week, showing that microbiome bile-acid remodeling, senolytic liver surveillance, CD8 T-cell chromatin maintenance, and hypothalamic circadian resilience govern organ-level aging.",
     breakthroughsSummary:
@@ -975,7 +975,7 @@ export const LEV_WEEKLY_PULSES: LevWeeklyPulse[] = [
     newsletterUrl: "https://www.levlhealth.com/newsletter/edition-2",
     authorOrSource: "Outpace Aging • LEVL Weekly Longevity Roundup",
     predictionMarketsSummary:
-      "Metaculus #6592 held steady while frontier cellular reprogramming and cardiac mRNA breakthroughs pulled our Optimal Protocol (99th-percentile) LEV estimate 24 days closer to September 2036 (and 15 days closer to January 2042 for Active Health 80th-percentile adopters).",
+      "Metaculus #6592 held steady while frontier cellular reprogramming and cardiac mRNA breakthroughs pulled our Optimal Protocol (99th-percentile) LEV estimate 24 days closer to May 2036 (and 15 days closer to December 2041 for Active Health 80th-percentile adopters).",
     expertConsensusSummary:
       "Rejuvenation biology expanded beyond Yamanaka factors this week as single-gene RNA splicing (SRSF1), slow-motion direct lineage de-aging, and transient cardiac mRNA therapies showed that adult tissues can be reset safely without erasing cellular identity.",
     breakthroughsSummary:
@@ -1088,7 +1088,7 @@ export const LEV_WEEKLY_PULSES: LevWeeklyPulse[] = [
     newsletterUrl: "https://www.levlhealth.com/newsletter/edition-1",
     authorOrSource: "Outpace Aging • LEVL Weekly Longevity Roundup",
     predictionMarketsSummary:
-      "Metaculus #6592 (national LEV) held at Nov 2053 while Manifold 2036/2040 frontier LEV markets firmed (+1.5% WoW), pulling our 99th-percentile LEV aggregate 26 days closer to October 2036.",
+      "Metaculus #6592 (national LEV) held at Nov 2053 while Manifold 2036/2040 frontier LEV markets firmed (+1.5% WoW), pulling our 99th-percentile LEV aggregate 26 days closer to June 2036 (and 16 days closer to December 2041 for Active Health 80th-percentile adopters).",
     expertConsensusSummary:
       "Translational geroscience teams highlighted that standardized surrogate methylation clocks (DunedinPACE, PCGrimAge across 51 human trials) and immune-mediated senolytics are compressing Phase 2 efficacy readouts from multi-year survival studies to 6-month biomarker windows.",
     breakthroughsSummary:

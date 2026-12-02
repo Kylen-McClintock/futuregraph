@@ -392,13 +392,32 @@ export function computeIntrinsicPoAAtYear(
   return Math.round(intrinsic * 10000) / 10000;
 }
 
+export const BASELINE_EPOCH_PULSE_IDS = new Set<string>([
+  "pulse-2026-w43",
+  "pulse-2026-w44",
+]);
+
 export function computeLevDashboard(options?: {
   referenceDate?: Date;
   updateMode?: ConservativeUpdateMode;
   currentChronologicalAge?: number;
   weights?: Partial<LevAggregateWeights>;
+  asOfPulseId?: string;
 }): LevDashboardComputation {
-  const now = options?.referenceDate ?? new Date();
+  const allPulses = getLevWeeklyPulses();
+  let scopedPulses = allPulses;
+  if (options?.asOfPulseId) {
+    const idx = allPulses.findIndex((p) => p.id === options.asOfPulseId);
+    if (idx >= 0) {
+      scopedPulses = allPulses.slice(idx);
+    }
+  }
+  const latestScopedPulse = scopedPulses[0] ?? allPulses[0];
+  const now =
+    options?.referenceDate ??
+    (options?.asOfPulseId && latestScopedPulse?.weekOf
+      ? new Date(`${latestScopedPulse.weekOf}T12:00:00Z`)
+      : new Date());
   const decimalYearNow = Math.max(2026.0, getDecimalYearFromDate(now));
   const updateMode: ConservativeUpdateMode = options?.updateMode ?? "conservative";
   const currentChronologicalAge = Math.max(18, Math.min(95, options?.currentChronologicalAge ?? 35));
@@ -458,84 +477,82 @@ export function computeLevDashboard(options?: {
       0
     ) / expWeightSum;
 
-  const weeklyPulses = getLevWeeklyPulses();
+  const weeklyPulses = scopedPulses;
+  // Baseline KPI velocity (before Outpace Aging pulses) anchors the static biophysical intercept
+  // so weekly pulse day-shifts are never double-counted with kpiUpdates.
+  const baselineVelocityMultiplier = computeKpiVelocityEngine([]).velocityMultiplier;
   const kpiVelocityEngine = computeKpiVelocityEngine(weeklyPulses);
   const velocityMultiplier = kpiVelocityEngine.velocityMultiplier;
 
-  // 3. Find exact trajectory intercept years where Net Effective PoA <= 0.00
-  const findInterceptYear = (cohortId: "p99" | "p80" | "p50"): number => {
-    for (let y = 2026.0; y <= 2075.0; y += 0.05) {
+  // 3. Find exact trajectory intercept years where Net Effective PoA <= 0.00 (0.01-yr precision)
+  const findInterceptYear = (cohortId: "p99" | "p80" | "p50", vm: number): number => {
+    for (let y = 2026.0; y <= 2075.0; y += 0.01) {
       const intrinsic = computeIntrinsicPoAAtYear(y, cohortId, updateMode);
-      const offset = computeBiotechRejuvenationOffsetAtYear(y, cohortId, updateMode, 0, velocityMultiplier);
+      const offset = computeBiotechRejuvenationOffsetAtYear(y, cohortId, updateMode, 0, vm);
       if (intrinsic - offset <= 0) {
-        return Math.round(y * 10) / 10;
+        return Math.round(y * 100) / 100;
       }
     }
     return 2060.0;
   };
 
-  const trajectoryIntercept99thYear = findInterceptYear("p99");
-  const trajectoryIntercept80thYear = findInterceptYear("p80");
-  const trajectoryIntercept50thYear = findInterceptYear("p50");
+  const trajectoryIntercept99thYear = findInterceptYear("p99", baselineVelocityMultiplier);
+  const trajectoryIntercept80thYear = findInterceptYear("p80", baselineVelocityMultiplier);
+  const trajectoryIntercept50thYear = findInterceptYear("p50", baselineVelocityMultiplier);
 
-  // 4. Combined Weighted Aggregate Dates (+ dynamic post-seed weekly pulse shifts)
-  const seedIds = new Set(LEV_WEEKLY_PULSES.map((p) => p.id));
-  const dynamicPulses = weeklyPulses.filter((p) => !seedIds.has(p.id));
-  const dynamicYears99thShift = dynamicPulses.reduce(
+  // 4. Combined Weighted Aggregate Dates (+ ALL post-baseline Outpace Aging weekly pulse shifts)
+  const postBaselinePulses = weeklyPulses.filter((p) => !BASELINE_EPOCH_PULSE_IDS.has(p.id));
+  const cumulativeYears99thShift = postBaselinePulses.reduce(
     (acc, p) => acc + p.netWeeklyDelta.days99thLevShift / 365.25,
     0
   );
-  const dynamicYears80thShift = dynamicPulses.reduce(
+  const cumulativeYears80thShift = postBaselinePulses.reduce(
     (acc, p) => acc + p.netWeeklyDelta.days80thLevShift / 365.25,
     0
   );
-  const dynamicPoA99thShift = dynamicPulses.reduce(
+  const cumulativePoA99thShift = postBaselinePulses.reduce(
     (acc, p) => acc + p.netWeeklyDelta.poa99thShift,
     0
   );
-  const dynamicPoA80thShift = dynamicPulses.reduce(
+  const cumulativePoA80thShift = postBaselinePulses.reduce(
     (acc, p) => acc + p.netWeeklyDelta.poa80thShift,
     0
   );
 
-  const aggregate99thYear =
-    Math.round(
-      (marketAggregate99thYear * weights.marketsWeight +
-        expertAggregate99thYear * weights.expertsWeight +
-        trajectoryIntercept99thYear * weights.trajectoryWeight +
-        dynamicYears99thShift) *
-        10
-    ) / 10;
+  const rawAggregate99thYear =
+    marketAggregate99thYear * weights.marketsWeight +
+    expertAggregate99thYear * weights.expertsWeight +
+    trajectoryIntercept99thYear * weights.trajectoryWeight +
+    cumulativeYears99thShift;
 
-  const aggregate80thYear =
-    Math.round(
-      (marketAggregate80thYear * weights.marketsWeight +
-        expertAggregate80thYear * weights.expertsWeight +
-        trajectoryIntercept80thYear * weights.trajectoryWeight +
-        dynamicYears80thShift) *
-        10
-    ) / 10;
+  const rawAggregate80thYear =
+    marketAggregate80thYear * weights.marketsWeight +
+    expertAggregate80thYear * weights.expertsWeight +
+    trajectoryIntercept80thYear * weights.trajectoryWeight +
+    cumulativeYears80thShift;
 
-  const aggregate50thYear =
-    Math.round(
-      (marketAggregate50thYear * weights.marketsWeight +
-        expertAggregate50thYear * weights.expertsWeight +
-        trajectoryIntercept50thYear * weights.trajectoryWeight +
-        dynamicYears80thShift * 0.5) *
-        10
-    ) / 10;
+  const rawAggregate50thYear =
+    marketAggregate50thYear * weights.marketsWeight +
+    expertAggregate50thYear * weights.expertsWeight +
+    trajectoryIntercept50thYear * weights.trajectoryWeight +
+    cumulativeYears80thShift * 0.5;
+
+  const aggregate99thYear = Math.round(rawAggregate99thYear * 100) / 100;
+  const aggregate80thYear = Math.round(rawAggregate80thYear * 100) / 100;
+  const aggregate50thYear = Math.round(rawAggregate50thYear * 100) / 100;
 
   // 5. Compute live Pace of Aging metrics as of `decimalYearNow`
   const buildCohortMetrics = (
     cohortId: "p99" | "p80" | "p50",
-    interceptYr: number
+    rawInterceptYr: number,
+    displayInterceptYr: number
   ): CohortLivePaceMetrics => {
     const profile = COHORT_PACE_PROFILES[cohortId];
     const extraPoAShift =
       cohortId === "p99"
-        ? dynamicPoA99thShift
+        ? cumulativePoA99thShift
         : cohortId === "p80"
-        ? dynamicPoA80thShift
+        ? cumulativePoA80thShift
         : 0;
     const intrinsic = Math.max(
       0.35,
@@ -551,7 +568,7 @@ export function computeLevDashboard(options?: {
     const netPoA = Math.max(0, Math.round((intrinsic - offset) * 1000) / 1000);
     const bioMonthsPerYear = Math.round(intrinsic * 12 * 10) / 10;
     const daysGainedPerYear = Math.round((1 - intrinsic) * 365.25);
-    const yearsToLev = Math.max(0, Math.round((interceptYr - decimalYearNow) * 10) / 10);
+    const yearsToLev = Math.max(0, Math.round((rawInterceptYr - decimalYearNow) * 10) / 10);
 
     // Integrate biological years accumulated between now and LEV intercept
     const avgNetPoAUntilLev = netPoA * 0.52;
@@ -577,17 +594,17 @@ export function computeLevDashboard(options?: {
       bioMonthsPerYear,
       daysGainedPerYear,
       annualConservativeDrift: profile.conservativeAnnualProtocolDrift,
-      levInterceptYear: interceptYr,
-      levInterceptFormatted: formatDecimalYear(interceptYr),
+      levInterceptYear: displayInterceptYr,
+      levInterceptFormatted: formatDecimalYear(rawInterceptYr),
       yearsToLev,
       biologicalAgeAtLev,
     };
   };
 
   const cohorts = {
-    p99: buildCohortMetrics("p99", aggregate99thYear),
-    p80: buildCohortMetrics("p80", aggregate80thYear),
-    p50: buildCohortMetrics("p50", aggregate50thYear),
+    p99: buildCohortMetrics("p99", rawAggregate99thYear, aggregate99thYear),
+    p80: buildCohortMetrics("p80", rawAggregate80thYear, aggregate80thYear),
+    p50: buildCohortMetrics("p50", rawAggregate50thYear, aggregate50thYear),
   };
 
   // 6. Generate 2026 -> 2060 Trajectory Series (including Alive & Healthy curves + Cone of Uncertainty)
@@ -651,18 +668,31 @@ export function computeLevDashboard(options?: {
   }
 
   // 7. Cone of Uncertainty percentiles for the 99th-Percentile and 80th-Percentile Human LEV Dates
-  const p10Year = Math.round((aggregate99thYear - 6.3) * 10) / 10;
-  const p25Year = Math.round((aggregate99thYear - 3.4) * 10) / 10;
-  const p50Year = aggregate99thYear;
-  const p75Year = Math.round((aggregate99thYear + 4.2) * 10) / 10;
-  const p90Year = Math.round((aggregate99thYear + 8.6) * 10) / 10;
-  const p99TailConfidenceYear = Math.round((aggregate99thYear + 21.4) * 10) / 10;
+  const rawP10 = rawAggregate99thYear - 6.3;
+  const rawP25 = rawAggregate99thYear - 3.4;
+  const rawP50 = rawAggregate99thYear;
+  const rawP75 = rawAggregate99thYear + 4.2;
+  const rawP90 = rawAggregate99thYear + 8.6;
+  const rawP99Tail = rawAggregate99thYear + 21.4;
 
-  const p80_10Year = Math.round((aggregate80thYear - 6.8) * 10) / 10;
-  const p80_25Year = Math.round((aggregate80thYear - 3.8) * 10) / 10;
+  const p10Year = Math.round(rawP10 * 100) / 100;
+  const p25Year = Math.round(rawP25 * 100) / 100;
+  const p50Year = aggregate99thYear;
+  const p75Year = Math.round(rawP75 * 100) / 100;
+  const p90Year = Math.round(rawP90 * 100) / 100;
+  const p99TailConfidenceYear = Math.round(rawP99Tail * 100) / 100;
+
+  const raw80_10 = rawAggregate80thYear - 6.8;
+  const raw80_25 = rawAggregate80thYear - 3.8;
+  const raw80_50 = rawAggregate80thYear;
+  const raw80_75 = rawAggregate80thYear + 4.7;
+  const raw80_90 = rawAggregate80thYear + 9.6;
+
+  const p80_10Year = Math.round(raw80_10 * 100) / 100;
+  const p80_25Year = Math.round(raw80_25 * 100) / 100;
   const p80_50Year = aggregate80thYear;
-  const p80_75Year = Math.round((aggregate80thYear + 4.7) * 10) / 10;
-  const p80_90Year = Math.round((aggregate80thYear + 9.6) * 10) / 10;
+  const p80_75Year = Math.round(raw80_75 * 100) / 100;
+  const p80_90Year = Math.round(raw80_90 * 100) / 100;
 
   return {
     asOfIso: now.toISOString(),
@@ -671,40 +701,40 @@ export function computeLevDashboard(options?: {
     updateMode,
     currentChronologicalAge,
     weights,
-    marketAggregate99thYear: Math.round(marketAggregate99thYear * 10) / 10,
-    expertAggregate99thYear: Math.round(expertAggregate99thYear * 10) / 10,
+    marketAggregate99thYear: Math.round(marketAggregate99thYear * 100) / 100,
+    expertAggregate99thYear: Math.round(expertAggregate99thYear * 100) / 100,
     trajectoryIntercept99thYear,
     aggregate99thYear,
-    aggregate99thFormatted: formatDecimalYear(aggregate99thYear),
+    aggregate99thFormatted: formatDecimalYear(rawAggregate99thYear),
     aggregate80thYear,
-    aggregate80thFormatted: formatDecimalYear(aggregate80thYear),
+    aggregate80thFormatted: formatDecimalYear(rawAggregate80thYear),
     aggregate50thYear,
-    aggregate50thFormatted: formatDecimalYear(aggregate50thYear),
+    aggregate50thFormatted: formatDecimalYear(rawAggregate50thYear),
     cone99th: {
       p10Year,
-      p10Formatted: formatDecimalYear(p10Year, true),
+      p10Formatted: formatDecimalYear(rawP10, true),
       p25Year,
-      p25Formatted: formatDecimalYear(p25Year, true),
+      p25Formatted: formatDecimalYear(rawP25, true),
       p50Year,
-      p50Formatted: formatDecimalYear(p50Year, true),
+      p50Formatted: formatDecimalYear(rawP50, true),
       p75Year,
-      p75Formatted: formatDecimalYear(p75Year, true),
+      p75Formatted: formatDecimalYear(rawP75, true),
       p90Year,
-      p90Formatted: formatDecimalYear(p90Year, true),
+      p90Formatted: formatDecimalYear(rawP90, true),
       p99TailConfidenceYear,
-      p99TailConfidenceFormatted: formatDecimalYear(p99TailConfidenceYear, true),
+      p99TailConfidenceFormatted: formatDecimalYear(rawP99Tail, true),
     },
     cone80th: {
       p10Year: p80_10Year,
-      p10Formatted: formatDecimalYear(p80_10Year, true),
+      p10Formatted: formatDecimalYear(raw80_10, true),
       p25Year: p80_25Year,
-      p25Formatted: formatDecimalYear(p80_25Year, true),
+      p25Formatted: formatDecimalYear(raw80_25, true),
       p50Year: p80_50Year,
-      p50Formatted: formatDecimalYear(p80_50Year, true),
+      p50Formatted: formatDecimalYear(raw80_50, true),
       p75Year: p80_75Year,
-      p75Formatted: formatDecimalYear(p80_75Year, true),
+      p75Formatted: formatDecimalYear(raw80_75, true),
       p90Year: p80_90Year,
-      p90Formatted: formatDecimalYear(p80_90Year, true),
+      p90Formatted: formatDecimalYear(raw80_90, true),
     },
     cohorts,
     trajectorySeries,
