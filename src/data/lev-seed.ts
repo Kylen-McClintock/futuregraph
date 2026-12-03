@@ -854,6 +854,126 @@ export interface LevWeeklyPulse {
  */
 export const LEV_WEEKLY_PULSES: LevWeeklyPulse[] = [
   {
+    id: "pulse-2026-outpace-04",
+    weekOf: "2026-12-03",
+    issueLabel: "Outpace Aging • Edition #4 (Dec 3, 2026)",
+    newsletterTitle:
+      "Artificial Cohesin Restores Aged Egg Accuracy to 74%, RABIT Infers Proteomes Across 1.48M Patients, and Exercise Acidification Signals Multi-Organ Senescence",
+    newsletterUrl: "https://www.levlhealth.com/newsletter/edition-4",
+    authorOrSource: "Outpace Aging • LEVL Weekly Longevity Roundup",
+    predictionMarketsSummary:
+      "Metaculus #6592 (152 forecasters) held near mid-2053 while Manifold LEV markets priced 33.8% by 2036, 47.8% for a living human, and 10.6% before 2030; five peer-reviewed breakthroughs pulled our Optimal Protocol (99th-percentile) LEV estimate 22 days closer to March 2036 (and 14 days closer to November 2041 for Active Health 80th-percentile adopters).",
+    expertConsensusSummary:
+      "Longevity research this week unified mechanical, reproductive, proteomic, and cross-species translational geroscience, showing that optimal physiological stress preserves osteocyte telomeres and mitochondrial resilience while excessive acidification triggers systemic EPDR1-LRP1 aging.",
+    breakthroughsSummary:
+      "Five peer-reviewed studies advanced multi-organ healthspan and clinical translation: Cell Metabolism linked excessive exercise-induced muscle acidification to YBX1 phase separation and EPDR1-LRP1 multi-organ senescence across THPA (n = 578) and UK Biobank (~456,000), blocked by oral sodium bicarbonate; Science engineered TALhesin to restore intact chromosome cohesion in aged mouse eggs from 46.7% to 74.1% (matching 74.7% young); Science Translational Medicine introduced RABIT to infer plasma proteomes from routine EHRs across 1.48M+ patients (+33.7% and +70.3% 5-year onset AUPRC); Aging Cell compared cMSCs, NMN (2.5 g q48h), and rapamycin (3 mg q48h) in 18 aged dogs, showing shared IL-6/TNF-alpha reduction and immunosenescence remodeling; and Advanced Science revealed that mechanical unloading disrupts MACF1/beta-catenin/TCF7/TERT osteocyte telomere protection, rescued by bone-targeted AAV-DSS-Macf1 gene therapy.",
+    breakthroughs: [
+      {
+        id: "bt-outpace-04-1",
+        title: "Muscle Acidification Links Excessive Exercise to YBX1-EPDR1-LRP1 Multi-Organ Senescence (THPA & UK Biobank)",
+        category: "clinical_trial",
+        summary:
+          "Population analyses in THPA (n = 578) and UK Biobank (~456,000) revealed a J-shaped exercise-aging curve; excessive muscle acidification triggered YBX1 phase separation, EPDR1 secretion, and LRP1 fibroblast senescence, prevented in mice by oral sodium bicarbonate.",
+        sourceUrl: "https://doi.org/10.1016/j.cmet.2026.11.005",
+        sourceLabel: "Cell Metabolism (Dec 2, 2026)",
+        delta99thLevYears: -0.011,
+        deltaPoA99th: -0.0006,
+        deltaPoA80th: -0.0005,
+      },
+      {
+        id: "bt-outpace-04-2",
+        title: "Engineered Separase-Cleavable TALhesin Restores Aged Mammalian Egg Chromosome Cohesion (46.7% to 74.1%)",
+        category: "ai_biotech",
+        summary:
+          "Artificial chromosome tether TALhesin raised intact sister chromatid cohesion in aged mouse eggs from 46.7% to 74.1% (matching 74.7% young eggs) and successfully tethered human oocyte chromosomes.",
+        sourceUrl: "https://doi.org/10.1126/science.aei5852",
+        sourceLabel: "Science (Nov 26, 2026)",
+        delta99thLevYears: -0.014,
+        deltaPoA99th: -0.0005,
+        deltaPoA80th: -0.0003,
+      },
+      {
+        id: "bt-outpace-04-3",
+        title: "RABIT AI Augments Routine EHRs With Inferred Plasma Proteomes Across 1.48M+ Patients (+33.7% to +70.3% AUPRC)",
+        category: "biomarker_clock",
+        summary:
+          "Stanford's RABIT framework projected longitudinal EHRs into plasma proteomic space, boosting 5-year disease onset prediction across 14 conditions in n = 449,223 (+33.7% AUPRC) and n = 1,038,419 (+70.3% AUPRC) while tracking organ-specific biological aging.",
+        sourceUrl: "https://doi.org/10.1126/scitranslmed.aeh7963",
+        sourceLabel: "Science Translational Medicine (Nov 25, 2026)",
+        delta99thLevYears: -0.016,
+        deltaPoA99th: -0.0006,
+        deltaPoA80th: -0.0005,
+      },
+      {
+        id: "bt-outpace-04-4",
+        title: "18-Dog Head-to-Head Trial Shows cMSCs, NMN, and Rapamycin Converge on Lower IL-6, TNF-alpha & Immunosenescence",
+        category: "clinical_trial",
+        summary:
+          "Prospective comparison of intravenous cMSCs (5x10^7 cells), oral NMN (2.5 g q48h), and oral rapamycin (3 mg q48h) in 18 aged retired police dogs (~9 yrs) raised heart rate reserve, reduced IL-6 and TNF-alpha, and remodeled immunosenescence biomarkers CCRL2, TOX, PYCR1, and NRG2.",
+        sourceUrl: "https://doi.org/10.1111/acel.70868",
+        sourceLabel: "Aging Cell (Dec 1, 2026)",
+        delta99thLevYears: -0.01,
+        deltaPoA99th: -0.0005,
+        deltaPoA80th: -0.0003,
+      },
+      {
+        id: "bt-outpace-04-5",
+        title: "Bone-Targeted AAV-DSS-Macf1 Restores MACF1-TCF7-TERT Telomere Homeostasis and Blocks Osteocyte Senescence",
+        category: "ai_biotech",
+        summary:
+          "Mechanical unloading downregulates MACF1 to disrupt beta-catenin/TCF7-driven TERT transcription and trigger osteocyte telomere attrition; bone-targeted AAV-DSS-Macf1 gene therapy preserves telomeres and prevents bone loss.",
+        sourceUrl: "https://doi.org/10.1002/advs.79017",
+        sourceLabel: "Advanced Science (Nov 26, 2026)",
+        delta99thLevYears: -0.009,
+        deltaPoA99th: -0.0004,
+        deltaPoA80th: -0.0002,
+      },
+    ],
+    kpiUpdates: [
+      {
+        id: "kpi-lev-readiness",
+        annualVelocityPct: 30.5,
+        displayValue: "28.1 / 100",
+        trendMagnitude: "+0.7 pts WoW (+4.1 pts Nov-Dec Pulse)",
+        lastUpdated: "2026-12-03",
+      },
+      {
+        id: "kpi-epigenetic-clock-validation",
+        annualVelocityPct: 39.5,
+        displayValue: "51 RCTs + 1.48M EHR Proteome",
+        trendMagnitude: "RABIT EHR-proteome +33.7% to +70.3% AUPRC (Sci Transl Med)",
+        lastUpdated: "2026-12-03",
+      },
+      {
+        id: "kpi-nad-salvage-proteostasis",
+        annualVelocityPct: 23.5,
+        displayValue: "+17% AEP/NAMPT + Canine NMN/Rapa",
+        trendMagnitude: "18-dog trial: NMN, Rapamycin & cMSCs lower IL-6 & TNF-alpha",
+        lastUpdated: "2026-12-03",
+      },
+      {
+        id: "kpi-gene-therapies",
+        annualVelocityPct: 33.0,
+        displayValue: "28 Approved + TALhesin & AAV-Macf1",
+        trendMagnitude: "TALhesin 74.1% egg cohesion + AAV-DSS-Macf1 TERT bone rescue",
+        lastUpdated: "2026-12-03",
+      },
+      {
+        id: "kpi-longevity-clinical-trials",
+        annualVelocityPct: 21.0,
+        displayValue: "201 Active Trials",
+        trendMagnitude: "+21.0% YoY + UK Biobank exercise-EPDR1 threshold",
+        lastUpdated: "2026-12-03",
+      },
+    ],
+    netWeeklyDelta: {
+      days99thLevShift: -22,
+      days80thLevShift: -14,
+      poa99thShift: -0.0026,
+      poa80thShift: -0.0018,
+    },
+  },
+  {
     id: "pulse-2026-outpace-03",
     weekOf: "2026-11-26",
     issueLabel: "Outpace Aging • Edition #3 (Nov 26, 2026)",
