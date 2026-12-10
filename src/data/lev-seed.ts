@@ -854,6 +854,126 @@ export interface LevWeeklyPulse {
  */
 export const LEV_WEEKLY_PULSES: LevWeeklyPulse[] = [
   {
+    id: "pulse-2026-outpace-05",
+    weekOf: "2026-12-10",
+    issueLabel: "Outpace Aging • Edition #5 (Dec 10, 2026)",
+    newsletterTitle:
+      "Brain Cleanup Cells Recharged, Stiff Heart Failure Reversed, and 24-Month Human Calorie Restriction Decoded",
+    newsletterUrl: "https://www.levlhealth.com/newsletter/edition-5",
+    authorOrSource: "Outpace Aging • LEVL Weekly Longevity Roundup",
+    predictionMarketsSummary:
+      "Metaculus #6592 (152 forecasters, 679 forecasts) held steady near mid-2053 while Manifold LEV markets priced 33.9% by 2036, 47.8% for a living human, 10.6% before 2030, and 30.0% for 12-month mouse rejuvenation; five peer-reviewed breakthroughs pulled our Optimal Protocol (99th-percentile) LEV estimate 20 days closer to March 2036 (and 13 days closer into October 2041 for Active Health 80th-percentile adopters).",
+    expertConsensusSummary:
+      "Longevity research this week unified brain immune cleanup, heart muscle energy remodeling, vascular immune memory, and human calorie restriction, showing that targeted metabolic switches can clear aging bottlenecks in living organs while olive polyphenols strengthen cellular antioxidant defenses.",
+    breakthroughsSummary:
+      "Five peer-reviewed studies advanced multi-organ healthspan and brain resilience: Nature showed that blocking an age-activated DNA-sensing alarm (cGAS-STING) restores the MEF2C gene switch in brain cleanup cells (microglia), cutting amyloid plaques and improving spatial memory in aged mice and human stem-cell microglia; Cell demonstrated that slowing the methionine salvage pathway (by deleting MTAP, restricting dietary methionine, or dosing methylthioadenosine) resets heart epigenetics and reverses heart failure with preserved ejection fraction (HFpEF); Nature Cardiovascular Research revealed that past high blood pressure stamps a 14-week inflammatory memory onto bone marrow stem cells via the Dectin-1 receptor, accelerating artery plaque until Dectin-1 is blocked; Aging Cell analyzed blood serum from 177 adults in the 24-month CALERIE randomized trial, proving calorie restriction lowers thyroid hormone T3 by 22.7% and shifts young human cells into a stress-free energy-saving metabolic state; and Aging Cell showed that the olive-oil polyphenol ligstroside binds and boosts the antioxidant enzyme PRDX1 (327.9% peak activity), extending worm lifespan and improving memory and physical stamina in aged mice.",
+    breakthroughs: [
+      {
+        id: "bt-outpace-05-1",
+        title: "Blocking Brain Immune Alarm cGAS-STING Restores Microglial Plaque Clearing and Memory",
+        category: "ai_biotech",
+        summary:
+          "As the brain ages, the innate DNA-sensing alarm cGAS-STING turns on chronically inside microglia (the brain's immune cleanup cells), shutting down the MEF2C gene switch needed to clear toxic amyloid plaques; blocking STING in aged mice restored MEF2C activity, shrank plaque burden, and improved spatial memory, matching human Alzheimer's brain and stem-cell microglia.",
+        sourceUrl: "https://doi.org/10.1038/s41586-026-11362-1",
+        sourceLabel: "Nature (Dec 9, 2026)",
+        delta99thLevYears: -0.013,
+        deltaPoA99th: -0.0006,
+        deltaPoA80th: -0.0004,
+      },
+      {
+        id: "bt-outpace-05-2",
+        title: "Slowing the Methionine Salvage Pathway Resets Heart Epigenetics and Reverses Stiff Heart Failure (HFpEF)",
+        category: "clinical_trial",
+        summary:
+          "Heart failure with preserved ejection fraction (HFpEF, where aging heart muscle grows too stiff to relax properly) is driven by overactive methionine recycling; deleting its gatekeeper enzyme MTAP, restricting dietary methionine, or dosing methylthioadenosine remodeled heart DNA methylation and reversed HFpEF in preclinical rodent models.",
+        sourceUrl: "https://doi.org/10.1016/j.cell.2026.11.021",
+        sourceLabel: "Cell (Dec 7, 2026)",
+        delta99thLevYears: -0.014,
+        deltaPoA99th: -0.0006,
+        deltaPoA80th: -0.0004,
+      },
+      {
+        id: "bt-outpace-05-3",
+        title: "Past High Blood Pressure Stamps a 14-Week Plaque-Driving Immune Memory Onto Bone Marrow Stem Cells",
+        category: "clinical_trial",
+        summary:
+          "Blood pressure hormone angiotensin II reprograms bone marrow blood-forming stem cells via the Dectin-1 receptor, producing inflammatory monocytes that accelerate artery plaque for up to 14 weeks even after blood pressure normalizes; blocking Dectin-1 erased this residual cardiovascular risk in mice.",
+        sourceUrl: "https://doi.org/10.1038/s44161-026-00915-2",
+        sourceLabel: "Nature Cardiovascular Research (Dec 9, 2026)",
+        delta99thLevYears: -0.01,
+        deltaPoA99th: -0.0005,
+        deltaPoA80th: -0.0004,
+      },
+      {
+        id: "bt-outpace-05-4",
+        title: "24-Month Human CALERIE Trial (n = 177) Shows Calorie Restriction Serum Shifts Cells Into Energy-Saving Mode",
+        category: "biomarker_clock",
+        summary:
+          "Exposing human cells to blood serum from 177 healthy non-obese adults in the 24-month CALERIE randomized trial (121 calorie-restricted vs. 56 control) lowered thyroid hormone T3 by 22.7% and dialed down basal (p = 0.0174) and maximal (p = 0.0092) mitochondrial burn in young donor cells without membrane leak or stress, while 72-year-old donor cells lost responsiveness.",
+        sourceUrl: "https://doi.org/10.1111/acel.70867",
+        sourceLabel: "Aging Cell (Dec 2026)",
+        delta99thLevYears: -0.009,
+        deltaPoA99th: -0.0005,
+        deltaPoA80th: -0.0004,
+      },
+      {
+        id: "bt-outpace-05-5",
+        title: "Olive-Oil Polyphenol Ligstroside Boosts Antioxidant Enzyme PRDX1 (328%) to Extend Worm Lifespan and Mouse Healthspan",
+        category: "clinical_trial",
+        summary:
+          "Natural olive polyphenol ligstroside binds directly to the cellular antioxidant enzyme peroxiredoxin 1 (PRDX1, KD = 397.4 nM), boosting its peroxide-clearing activity to 327.9% of baseline, extending C. elegans median lifespan and oxidative stress survival (+25%), and improving memory and stamina in aged mice over 3 months.",
+        sourceUrl: "https://doi.org/10.1111/acel.70879",
+        sourceLabel: "Aging Cell (Dec 2026)",
+        delta99thLevYears: -0.009,
+        deltaPoA99th: -0.0004,
+        deltaPoA80th: -0.0003,
+      },
+    ],
+    kpiUpdates: [
+      {
+        id: "kpi-lev-readiness",
+        annualVelocityPct: 31.2,
+        displayValue: "28.8 / 100",
+        trendMagnitude: "+0.7 pts WoW (+4.8 pts Nov-Dec Pulse)",
+        lastUpdated: "2026-12-10",
+      },
+      {
+        id: "kpi-neuro-glial-rejuvenation",
+        annualVelocityPct: 29.5,
+        displayValue: "cGAS-STING + HypoAD Rescue",
+        trendMagnitude: "Blocking STING restores brain microglia MEF2C plaque clearing (Nature)",
+        lastUpdated: "2026-12-10",
+      },
+      {
+        id: "kpi-cellular-reprogramming",
+        annualVelocityPct: 36.0,
+        displayValue: "OSK + Heart Epigenome Reset",
+        trendMagnitude: "Methionine salvage tuning resets heart chromatin to reverse HFpEF (Cell)",
+        lastUpdated: "2026-12-10",
+      },
+      {
+        id: "kpi-nad-salvage-proteostasis",
+        annualVelocityPct: 24.5,
+        displayValue: "PRDX1 + CALERIE Metabolic Shift",
+        trendMagnitude: "Olive ligstroside boosts PRDX1 328% + 24-month human CR T3 conservation",
+        lastUpdated: "2026-12-10",
+      },
+      {
+        id: "kpi-longevity-clinical-trials",
+        annualVelocityPct: 21.5,
+        displayValue: "204 Active Trials",
+        trendMagnitude: "+21.5% YoY + 177-adult 24-month CALERIE serum bioenergetics",
+        lastUpdated: "2026-12-10",
+      },
+    ],
+    netWeeklyDelta: {
+      days99thLevShift: -20,
+      days80thLevShift: -13,
+      poa99thShift: -0.0026,
+      poa80thShift: -0.0019,
+    },
+  },
+  {
     id: "pulse-2026-outpace-04",
     weekOf: "2026-12-03",
     issueLabel: "Outpace Aging • Edition #4 (Dec 3, 2026)",
