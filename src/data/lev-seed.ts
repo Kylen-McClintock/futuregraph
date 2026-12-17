@@ -854,6 +854,126 @@ export interface LevWeeklyPulse {
  */
 export const LEV_WEEKLY_PULSES: LevWeeklyPulse[] = [
   {
+    id: "pulse-2026-outpace-06",
+    weekOf: "2026-12-17",
+    issueLabel: "Outpace Aging • Edition #6 (Dec 17, 2026)",
+    newsletterTitle:
+      "Whole-Body Rejuvenation Switches, Brain Methylation Clocks, and Fasting-Activated Resilience Genes",
+    newsletterUrl: "https://www.levlhealth.com/newsletter/edition-6",
+    authorOrSource: "Outpace Aging • LEVL Weekly Longevity Roundup",
+    predictionMarketsSummary:
+      "Metaculus #6592 (152 forecasters, 679 forecasts) held steady near mid-2053 while Manifold LEV markets priced 33.8% by 2036, 47.8% for a living human, 10.6% before 2030, and 30.0% for 12-month mouse rejuvenation; five peer-reviewed breakthroughs pulled our Optimal Protocol (99th-percentile) LEV estimate 18 days closer into February 2036 (and 12 days closer into October 2041 for Active Health 80th-percentile adopters).",
+    expertConsensusSummary:
+      "Longevity research this week bridged whole-organism cell reprogramming, human brain epigenetic mediation, blood-based Alzheimer's phenotyping, an interpretable metabolic blood clock across 29,390 people, and acute fasting's activation of genetically encoded longevity resilience.",
+    breakthroughsSummary:
+      "Five peer-reviewed studies mapped biological age reversal and measurable aging clocks across organisms and human cohorts: Cell decoded how the immortal jellyfish Turritopsis dohrnii resets adult cells back to youth by remodeling DNA packaging (chromatin) and quieting the conserved RAS and PI3K/AKT growth pathway; Nature Aging profiled 1,057 human prefrontal cortex samples aged 1 to 106, proving chemical DNA tags (methylation across 899 CpG sites) carry 27.9% of chronological aging's effect on Alzheimer's brain damage; Nature Aging trained blood-protein models on 1,611 deeply phenotyped adults and scaled them to 18,925 participants, lifting Alzheimer's precision-recall by 17.8% over protein levels alone; Aging Cell built an interpretable NMR blood-metabolite clock across 29,390 people aged 7 to 106 (r = 0.88) led by albumin and inflammation marker ESR, showing remission sheds ~3 years of metabolic distortion; and Aging Cell modeled genetic longevity resilience across 2.61 million effective genomes, finding a 26-hour fast shifts 470 genes (over 11x more than mild intermittent fasting) and activates the human longevity gene ADH1B.",
+    breakthroughs: [
+      {
+        id: "bt-outpace-06-1",
+        title: "Whole-Body Rejuvenation in Immortal Jellyfish Triggered by Quieting the RAS/PI3K/AKT Growth Pathway",
+        category: "ai_biotech",
+        summary:
+          "Mapping single-cell gene activity and DNA packaging during Turritopsis dohrnii life-cycle reversal showed adult cells directly transform back into youthful tissue when chromatin-remodeling histone enzymes and the conserved RAS/PI3K/AKT nutrient-growth pathway are inhibited.",
+        sourceUrl: "https://doi.org/10.1016/j.cell.2026.10.048",
+        sourceLabel: "Cell (Dec 10, 2026)",
+        delta99thLevYears: -0.011,
+        deltaPoA99th: -0.0005,
+        deltaPoA80th: -0.0003,
+      },
+      {
+        id: "bt-outpace-06-2",
+        title: "Human Brain Epigenetic Tags Mediate 27.9% of How Chronological Aging Drives Alzheimer's Damage (N = 1,057)",
+        category: "biomarker_clock",
+        summary:
+          "Profiling 1,057 human prefrontal cortex brains aged 1 to 106 years identified 899 DNA methylation sites tied to Alzheimer's pathology and showed tissue-specific brain epigenetic changes carry 27.9% of aging's causal toll on neurodegeneration.",
+        sourceUrl: "https://doi.org/10.1038/s43587-026-01284-y",
+        sourceLabel: "Nature Aging (Dec 16, 2026)",
+        delta99thLevYears: -0.01,
+        deltaPoA99th: -0.0005,
+        deltaPoA80th: -0.0004,
+      },
+      {
+        id: "bt-outpace-06-3",
+        title: "Blood Protein Phenotype Models Scaled Across 18,925 Adults Improve Brain Risk Detection by 17.8%",
+        category: "biomarker_clock",
+        summary:
+          "By training machine-learning models on 1,611 deeply studied ROSMAP participants (~100 clinical and brain traits) and applying them across 18,925 global plasma samples, researchers improved Alzheimer's risk precision-recall by 17.8% and separated APOE ε4 and tau trajectories.",
+        sourceUrl: "https://doi.org/10.1038/s43587-026-01280-2",
+        sourceLabel: "Nature Aging (Dec 15, 2026)",
+        delta99thLevYears: -0.01,
+        deltaPoA99th: -0.0005,
+        deltaPoA80th: -0.0004,
+      },
+      {
+        id: "bt-outpace-06-4",
+        title: "Interpretable Blood Metabolic Clock Across 29,390 People Links Albumin and Inflammation to Biological Age",
+        category: "biomarker_clock",
+        summary:
+          "Using serum nuclear magnetic resonance (NMR) across 29,390 people aged 7 to 106 and 3,882 patients across 11 diseases, an interpretable blood clock (r = 0.88) identified low albumin and elevated ESR inflammation as primary metabolic aging drivers that partially reverse (~3 years) during disease remission.",
+        sourceUrl: "https://doi.org/10.1111/acel.70886",
+        sourceLabel: "Aging Cell (Dec 14, 2026)",
+        delta99thLevYears: -0.01,
+        deltaPoA99th: -0.0005,
+        deltaPoA80th: -0.0004,
+      },
+      {
+        id: "bt-outpace-06-5",
+        title: "26-Hour Acute Fasting Activates 470 Genes and Human Longevity Resilience Gene ADH1B (2.61M Genome Model)",
+        category: "clinical_trial",
+        summary:
+          "Modeling shared longevity genetics across 2.61 million effective genomes showed a 26-hour fast shifts 470 human genes (more than 11x broader than chronic intermittent fasting's 23 to 41 genes) and activates the longevity-linked ADH1B variant rs1229984.",
+        sourceUrl: "https://doi.org/10.1111/acel.70884",
+        sourceLabel: "Aging Cell (Dec 14, 2026)",
+        delta99thLevYears: -0.009,
+        deltaPoA99th: -0.0004,
+        deltaPoA80th: -0.0003,
+      },
+    ],
+    kpiUpdates: [
+      {
+        id: "kpi-lev-readiness",
+        annualVelocityPct: 31.8,
+        displayValue: "29.4 / 100",
+        trendMagnitude: "+0.6 pts WoW (+5.4 pts Nov-Dec Pulse)",
+        lastUpdated: "2026-12-17",
+      },
+      {
+        id: "kpi-cellular-reprogramming",
+        annualVelocityPct: 36.8,
+        displayValue: "OSK + Whole-Body RAS/PI3K Reset",
+        trendMagnitude: "Chromatin remodeling + RAS/PI3K/AKT inhibition drives full tissue rejuvenation (Cell)",
+        lastUpdated: "2026-12-17",
+      },
+      {
+        id: "kpi-epigenetic-clock-validation",
+        annualVelocityPct: 40.8,
+        displayValue: "51 RCTs + 1,057 Brains + 29K NMR",
+        trendMagnitude: "Brain DNAm mediates 27.9% AD pathology + 29,390-person blood NMR clock",
+        lastUpdated: "2026-12-17",
+      },
+      {
+        id: "kpi-nad-salvage-proteostasis",
+        annualVelocityPct: 25.1,
+        displayValue: "Acute Fast ADH1B + Albumin Axis",
+        trendMagnitude: "26h fast shifts 470 genes (11x chronic IF) + albumin/ESR clock drivers",
+        lastUpdated: "2026-12-17",
+      },
+      {
+        id: "kpi-longevity-clinical-trials",
+        annualVelocityPct: 22.0,
+        displayValue: "206 Active Trials",
+        trendMagnitude: "+22.0% YoY + 18,925-patient plasma proteomics phenotyping",
+        lastUpdated: "2026-12-17",
+      },
+    ],
+    netWeeklyDelta: {
+      days99thLevShift: -18,
+      days80thLevShift: -12,
+      poa99thShift: -0.0024,
+      poa80thShift: -0.0018,
+    },
+  },
+  {
     id: "pulse-2026-outpace-05",
     weekOf: "2026-12-10",
     issueLabel: "Outpace Aging • Edition #5 (Dec 10, 2026)",
